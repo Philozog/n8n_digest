@@ -1,0 +1,203 @@
+{
+  "name": "Python Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -128,
+        0
+      ],
+      "id": "6f2a6764-63a3-407b-80e1-e9c9eaf6d97d",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "sendTo": "philippe.zoghzoghi@gmail.com",
+        "subject": "=CFA + Python Digest for  {{$now.toFormat('MMMM dd, yyyy')}}",
+        "message": "={{ $json.emailbody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "2bd9daea-9b5f-44c4-81ad-eb757b4b3710",
+      "name": "Send a message",
+      "webhookId": "75542566-fa78-4558-bd5c-13be613ae777",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "yBNrzlhh7GcmhRaC",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const content = $json.message?.content;\n\nif (!content) {\n  throw new Error(\"No content received from OpenAI\");\n}\n\nconst lines = content\n  .toString()\n  .split('\\n')\n  .filter(line => line.trim() !== '');\n\nconst htmlFormatted = lines.map(line => `<p>${line.trim()}</p>`).join('\\n');\n\nreturn [\n  {\n    json: {\n      emailbody: htmlFormatted\n    }\n  }\n];\n\n\n\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "f88848f9-73bf-47a6-9694-11a1d4d1d5bd",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "url": "https://finance.yahoo.com/news/rssindex",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        64,
+        0
+      ],
+      "id": "7d7bb9c3-3140-48e3-8674-38567ba508f6",
+      "name": "HTTP Request",
+      "alwaysOutputData": true,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "01b28355-38df-47fb-936e-908f3cc2dc96",
+      "name": "XML",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4",
+          "mode": "list",
+          "cachedResultName": "GPT-4"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Before that give me 3 CFA question everyday then jump a line and give me the below.\n\n\n\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        480,
+        0
+      ],
+      "id": "bb67f1cd-ddc4-4153-a90c-b236f3e40e1f",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "wNUyolQCxHJmnWLx",
+          "name": "OpenAi account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "XML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "XML": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "21319716-e341-4051-a666-887e62326acf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "eb4a3f3c200914953663822a507fdf4577eaa6555fbe0c257d628ee0af207ead"
+  },
+  "id": "WS59JHcNoyGvboJL",
+  "tags": []
+}
